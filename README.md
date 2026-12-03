@@ -84,21 +84,24 @@ Masalah sehari-hari di rumah atau tempat kos sering kali berkisar pada dua hal: 
 ### Arsitektur Sistem High-Level
 
 ```text
-[ Antarmuka Web Smartphone (Pilih Bahan / Catat Makan) ]
-                          │
-                          ▼
-             [ Backend Service (PHP / Python) ]
-                          │
-     ┌────────────────────┴────────────────────┐
-     ▼                                         ▼
-[ Recipe Matching Engine ]           [ Calorie Calculator Engine ]
-(Hitung % Kesesuaian Bahan)         (Kalkulasi Gram ke Kalori & BMR)
-     │                                         │
-     └────────────────────┬────────────────────┘
-                          ▼
-        [ SQLite lokal ]          [ PostgreSQL di Neon ]
-         (pengembangan)                (Vercel)
+[ Browser: templates/ + static/ ]
+                 │ halaman dan request JSON
+                 ▼
+       [ Flask HTTP layer: app.py ]
+                 │
+                 ▼
+ [ Feature services: services/*_service.py ]
+                 │
+                 ▼
+ [ Persistence: Database + PersistentStore ]
+          │                      │
+          ▼                      ▼
+ [ SQLite lokal ]       [ PostgreSQL deployment ]
+
+ [ Vercel: vercel.json -> api/index.py -> app.py ]
 ```
+
+Arsitektur ini adalah monolit Flask berlapis, bukan microservice. Tanggung jawab folder, alur request, dan alasan pemilihannya dijelaskan di [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ### Logika Engine & Rumus Perhitungan
 
@@ -156,6 +159,7 @@ Tugasrpl/
 ├── docs/
 │   ├── media/
 │   │   └── Demo.mp4
+│   ├── ARCHITECTURE.md
 │   ├── checklist_mvp.md
 │   ├── HowToRun.md
 │   └── SECURITY_AND_LOGS.md
@@ -171,7 +175,7 @@ Tugasrpl/
 └── push_to_github.bat       # Helper Git untuk Windows
 ```
 
-Dokumentasi tambahan: [panduan menjalankan](docs/HowToRun.md), [checklist MVP](docs/checklist_mvp.md), dan [laporan security dan logs](docs/SECURITY_AND_LOGS.md). Database SQLite lokal dibuat saat aplikasi dijalankan dan diabaikan oleh Git. Catatan: `docs/media/Demo.mp4` saat ini hanya berisi 2 byte, jadi bukan video yang dapat diputar.
+Dokumentasi tambahan: [arsitektur kode](docs/ARCHITECTURE.md), [panduan menjalankan](docs/HowToRun.md), [checklist MVP](docs/checklist_mvp.md), dan [laporan security dan logs](docs/SECURITY_AND_LOGS.md). Database SQLite lokal dibuat saat aplikasi dijalankan dan diabaikan oleh Git. Catatan: `docs/media/Demo.mp4` saat ini hanya berisi 2 byte, jadi bukan video yang dapat diputar.
 
 ---
 
