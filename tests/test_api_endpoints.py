@@ -512,18 +512,17 @@ class TestFlaskSecurityAndPostDeployFixes(unittest.TestCase):
             res_css.close()
             res_js.close()
 
-    def test_public_static_assets_stay_synced_with_static_folder(self):
-        """Memverifikasi salinan asset CDN di public/ identik dengan folder static/."""
-        pairs = [
-            ('static/css/style.css', 'public/css/style.css'),
-            ('static/css/style.css', 'public/static/css/style.css'),
-            ('static/js/app.js', 'public/js/app.js'),
-            ('static/js/app.js', 'public/static/js/app.js'),
-        ]
-        for src_rel, dst_rel in pairs:
-            with open(os.path.join(self.root_dir, src_rel), 'rb') as f1:
-                with open(os.path.join(self.root_dir, dst_rel), 'rb') as f2:
-                    self.assertEqual(f1.read(), f2.read(), f"Asset {dst_rel} tidak sinkron dengan {src_rel}")
+    def test_single_static_asset_source_and_template_urls(self):
+        """Memverifikasi aset statis hanya bersumber dari folder static/ dan terhubung di template."""
+        self.assertFalse(os.path.exists(os.path.join(self.root_dir, 'public')))
+        self.assertTrue(os.path.exists(os.path.join(self.root_dir, 'static', 'css', 'style.css')))
+        self.assertTrue(os.path.exists(os.path.join(self.root_dir, 'static', 'js', 'app.js')))
+        res_login = self.client.get('/login')
+        self.assertIn(b'/static/css/style.css', res_login.data)
+        self._login()
+        res_index = self.client.get('/')
+        self.assertIn(b'/static/css/style.css', res_index.data)
+        self.assertIn(b'/static/js/app.js', res_index.data)
 
     def test_python_version_file_configured_for_vercel(self):
         """Memverifikasi .python-version tersedia agar Vercel tidak memberi warning runtime."""
