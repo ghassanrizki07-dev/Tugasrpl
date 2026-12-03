@@ -17,11 +17,37 @@ from services.tracker_service import TrackerService
 from services.shopping_service import ShoppingService
 from services.auth_service import AuthService
 import os
+import hashlib
 import secrets
 from whitenoise import WhiteNoise
 
 app = Flask(__name__, static_folder='static', static_url_path='/static')
-app.secret_key = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+
+
+def _resolve_secret_key() -> str:
+    """Menentukan secret key stabil di serverless Vercel maupun lokal."""
+    configured = os.environ.get('SECRET_KEY')
+    if configured:
+        return configured
+    if os.environ.get('VERCEL'):
+        seed = "|".join(
+            os.environ.get(var, '')
+            for var in ('VERCEL_PROJECT_ID', 'VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_URL', 'VERCEL_GIT_REPO_ID')
+        ) or 'cookfit-vercel-fallback'
+        return hashlib.sha256(seed.encode('utf-8')).hexdigest()
+    return secrets.token_hex(32)
+
+
+app.secret_key = _resolve_secret_key()
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = bool(os.environ.get('VERCEL'))
+
+
+def _get_json_dict() -> dict:
+    """Memastikan body JSON selalu berupa dict agar payload list/primitif tidak memicu AttributeError."""
+    payload = request.get_json(silent=True)
+    return payload if isinstance(payload, dict) else {}
 
 # Gunakan WhiteNoise agar file statis (CSS/JS) di-serve langsung di level WSGI secara andal (100% kompatibel Vercel)
 static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
@@ -66,7 +92,7 @@ def login_page():
 @app.route('/api/auth/register', methods=['POST'])
 def register_endpoint():
     """Mendaftarkan akun pengguna baru."""
-    data = request.get_json(silent=True) or {}
+    data = _get_json_dict()
     username = data.get('username', '')
     password = data.get('password', '')
     display_name = data.get('display_name', '')
@@ -85,7 +111,7 @@ def register_endpoint():
 @app.route('/api/auth/login', methods=['POST'])
 def login_endpoint():
     """Memverifikasi kredensial login."""
-    data = request.get_json(silent=True) or {}
+    data = _get_json_dict()
     username = data.get('username', '')
     password = data.get('password', '')
 
@@ -147,8 +173,9 @@ def get_ingredients():
 @login_required
 def add_ingredient():
     """Menambahkan bahan makanan baru ke kategori tertentu di pantry."""
-    data = request.get_json(silent=True) or {}
-    name = data.get('name', '').strip()
+    data = _get_json_dict()
+    raw_name = data.get('name', '')
+    name = raw_name.strip() if isinstance(raw_name, str) else ''
     category = data.get('category', 'Sayuran & Bumbu')
     calories = data.get('calories_per_100g', 50)
 
@@ -197,7 +224,7 @@ def match_recipes():
     Menghitung persentase kecocokan resep berdasarkan
     daftar ID bahan makanan yang dipilih pengguna di kulkas.
     """
-    data = request.get_json(silent=True) or {}
+    data = _get_json_dict()
     selected_ids = data.get('ingredient_ids', [])
     results = recipe_service.match_recipes(selected_ids)
     return jsonify({'status': 'success', 'data': results})
@@ -213,7 +240,7 @@ def calculate_bmr_endpoint():
     Menghitung BMR, TDEE, dan target makronutrisi harian berdasarkan profil fisik.
     Payload: { gender, weight, height, age, activity_level, goal }
     """
-    data = request.get_json(silent=True) or {}
+    data = _get_json_dict()
     gender = data.get('gender', 'male')
     weight = data.get('weight')
     height = data.get('height')
@@ -264,7 +291,7 @@ def calculate_cooking_endpoint():
     Menghitung total kalori dan protein masakan berdasarkan takaran bahan (gram/siung/butir).
     Payload: { items: [ { name, amount, unit, cal_per_100g, protein_per_100g } ] }
     """
-    data = request.get_json(silent=True) or {}
+    data = _get_json_dict()
     items = data.get('items', [])
 
     try:
@@ -278,8 +305,9 @@ def calculate_cooking_endpoint():
 @login_required
 def calculate_portion_endpoint():
     """Menghitung kalori dan protein satu bahan masakan tertentu berdasarkan gram/unit."""
-    data = request.get_json(silent=True) or {}
-    name = data.get('name', '').strip()
+    data = _get_json_dict()
+    raw_name = data.get('name', '')
+    name = raw_name.strip() if isinstance(raw_name, str) else ''
     amount = data.get('amount', 0)
     unit = data.get('unit', 'gram')
     cal_100 = data.get('cal_per_100g')
@@ -312,7 +340,7 @@ def daily_logs_endpoint():
     POST: Mencatat konsumsi menu masakan ke log harian.
     """
     if request.method == 'POST':
-        data = request.get_json(silent=True) or {}
+        data = _get_json_dict()
         try:
             recipe_id = data.get('recipe_id')
             recipe_title = data.get('recipe_title')
@@ -417,7 +445,15 @@ def delete_daily_log_endpoint(log_id):
 @login_required
 def daily_summary_endpoint():
     """Mengambil akumulasi total kalori & makronutrisi harian serta analisis budget."""
-    tdee = request.args.get('target_tdee', type=int)
+    raw_tdee = request.args.get('target_tdee')
+    tdee = None
+    if raw_tdee is not None and raw_tdee != '':
+        try:
+            tdee = int(raw_tdee)
+        except (ValueError, TypeError):
+            return jsonify({'status': 'error', 'message': 'target_tdee harus berupa angka bulat.'}), 400
+        if tdee < 0:
+            return jsonify({'status': 'error', 'message': 'target_tdee tidak boleh bernilai negatif.'}), 400
     summary = tracker_service.get_summary(target_tdee=tdee)
     return jsonify({'status': 'success', 'data': summary})
 
@@ -442,7 +478,7 @@ def generate_shopping_list_endpoint():
     Menghasilkan item belanja otomatis dari missing ingredients resep.
     Payload: { missing_ingredients: [...], recipe_title: "..." }
     """
-    data = request.get_json(silent=True) or {}
+    data = _get_json_dict()
     missing = data.get('missing_ingredients', [])
     recipe_title = data.get('recipe_title')
     
@@ -461,7 +497,7 @@ def generate_shopping_list_endpoint():
 @login_required
 def add_custom_shopping_item():
     """Menambahkan bahan belanjaan kustom secara manual."""
-    data = request.get_json(silent=True) or {}
+    data = _get_json_dict()
     name = data.get('name')
     category = data.get('category', 'Lain-lain')
     amount = data.get('amount', 'secukupnya')

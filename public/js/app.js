@@ -1,5 +1,14 @@
 // CookFit Frontend Engine - Interactive Prototype
 
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 let selectedIngredients = new Set();
 let allIngredientsCategorized = {};
 let currentRecipes = [];
@@ -393,7 +402,7 @@ function renderPantryGrid(filterText = '') {
         
         const catTitle = document.createElement('div');
         catTitle.className = 'category-title';
-        catTitle.innerHTML = `<span>${category}</span> <span>${filteredItems.length} bahan</span>`;
+        catTitle.innerHTML = `<span>${escapeHtml(category)}</span> <span>${filteredItems.length} bahan</span>`;
         catBox.appendChild(catTitle);
 
         const grid = document.createElement('div');
@@ -405,8 +414,8 @@ function renderPantryGrid(filterText = '') {
             itemEl.className = `pantry-item ${isSelected ? 'selected' : ''}`;
             itemEl.innerHTML = `
                 <div class="pantry-checkbox">${isSelected ? 'Ada' : ''}</div>
-                <div class="pantry-name">${item.name}</div>
-                <div class="pantry-cal">${item.calories_per_100g} kcal</div>
+                <div class="pantry-name">${escapeHtml(item.name)}</div>
+                <div class="pantry-cal">${Number(item.calories_per_100g) || 0} kcal</div>
             `;
 
             itemEl.addEventListener('click', () => {
@@ -533,29 +542,29 @@ function renderRecipeList(recipes) {
         card.className = 'recipe-card';
         card.innerHTML = `
             <div class="recipe-header">
-                <div class="recipe-icon">${r.image_icon}</div>
+                <div class="recipe-icon">${escapeHtml(r.image_icon)}</div>
                 <div class="recipe-info">
                     <div class="recipe-title-row">
-                        <div class="recipe-title">${r.title}</div>
-                        <div class="match-badge ${badgeClass}">${r.match_score}% Match</div>
+                        <div class="recipe-title">${escapeHtml(r.title)}</div>
+                        <div class="match-badge ${badgeClass}">${Number(r.match_score) || 0}% Match</div>
                     </div>
                     <div class="recipe-meta">
-                        <span>${r.prep_time} menit</span> • <span>${r.servings} porsi</span>
+                        <span>${Number(r.prep_time) || 0} menit</span> • <span>${Number(r.servings) || 1} porsi</span>
                     </div>
                 </div>
             </div>
 
             <div class="nutri-pills">
-                <div class="nutri-pill">Kalori: ${r.total_calories} <span>kcal</span></div>
-                <div class="nutri-pill">Protein: ${r.total_protein}g</div>
-                <div class="nutri-pill">Karbo: ${r.total_carbs}g</div>
-                <div class="nutri-pill">Lemak: ${r.total_fat}g</div>
+                <div class="nutri-pill">Kalori: ${Number(r.total_calories) || 0} <span>kcal</span></div>
+                <div class="nutri-pill">Protein: ${Number(r.total_protein) || 0}g</div>
+                <div class="nutri-pill">Karbo: ${Number(r.total_carbs) || 0}g</div>
+                <div class="nutri-pill">Lemak: ${Number(r.total_fat) || 0}g</div>
             </div>
 
             ${r.missing_ingredients && r.missing_ingredients.length > 0 ? `
                 <div class="missing-box">
                     <div class="missing-title">Bahan kurang (${r.missing_ingredients.length})</div>
-                    <div class="missing-list">${r.missing_ingredients.map(m => m.name).join(', ')}</div>
+                    <div class="missing-list">${r.missing_ingredients.map(m => escapeHtml(m.name)).join(', ')}</div>
                 </div>
             ` : `
                 <div class="missing-box" style="background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3);">
@@ -564,10 +573,10 @@ function renderRecipeList(recipes) {
             `}
 
             <div class="recipe-actions">
-                <button class="btn-secondary" onclick="viewRecipeDetail(${r.id})">Lihat resep</button>
+                <button class="btn-secondary" onclick="viewRecipeDetail(${Number(r.id)})">Lihat resep</button>
                 <button
                     class="btn-outline-primary"
-                    onclick="logRecipeToTracker(${r.id})"
+                    onclick="logRecipeToTracker(${Number(r.id)})"
                     ${r.missing_ingredients && r.missing_ingredients.length > 0
                         ? 'disabled title="Lengkapi semua bahan di Pantry sebelum mencatat resep ini." style="opacity:0.5; cursor:not-allowed;"'
                         : ''}
@@ -588,9 +597,9 @@ function viewRecipeDetail(recipeId) {
 
     document.getElementById('modal-recipe-title').textContent = r.title;
     
-    let ingHtml = r.ingredients.map(i => `<li><b>${i.name}</b> (${i.amount}) - ${i.calories} kcal</li>`).join('');
+    let ingHtml = r.ingredients.map(i => `<li><b>${escapeHtml(i.name)}</b> (${escapeHtml(i.amount)}) - ${Number(i.calories) || 0} kcal</li>`).join('');
     document.getElementById('modal-ingredients-list').innerHTML = ingHtml;
-    document.getElementById('modal-instructions').innerHTML = r.instructions.replace(/\n/g, '<br>');
+    document.getElementById('modal-instructions').innerHTML = escapeHtml(r.instructions).replace(/\n/g, '<br>');
     
     document.getElementById('recipe-modal').classList.add('active');
 }
@@ -729,12 +738,12 @@ function renderLogList() {
         item.className = 'log-item';
         item.innerHTML = `
             <div>
-                <div class="log-title">${log.recipe_title}</div>
-                <div class="log-meta">${log.meal_type} • Protein ${log.protein}g · Karbo ${log.carbs}g · Lemak ${log.fat}g</div>
+                <div class="log-title">${escapeHtml(log.recipe_title)}</div>
+                <div class="log-meta">${escapeHtml(log.meal_type)} • Protein ${Number(log.protein) || 0}g · Karbo ${Number(log.carbs) || 0}g · Lemak ${Number(log.fat) || 0}g</div>
             </div>
             <div style="display:flex; align-items:center;">
-                <div class="log-cal">+${log.calories} kcal</div>
-                <button class="btn-del" onclick="deleteLogEntry(${log.id})">Hapus</button>
+                <div class="log-cal">+${Number(log.calories) || 0} kcal</div>
+                <button class="btn-del" onclick="deleteLogEntry(${Number(log.id)})">Hapus</button>
             </div>
         `;
         container.appendChild(item);
@@ -861,7 +870,7 @@ const INGREDIENT_NUTRITION_PRESETS = {
     "bawang merah & putih": { cal: 40.0, protein: 1.5, carbs: 9.0, fat: 0.1, unit: "siung", defaultAmount: 3 },
     "bawang merah": { cal: 40.0, protein: 1.4, carbs: 9.0, fat: 0.1, unit: "siung", defaultAmount: 3 },
     "bawang putih": { cal: 149.0, protein: 6.4, carbs: 33.0, fat: 0.5, unit: "siung", defaultAmount: 2 },
-    "cabai red": { cal: 40.0, protein: 1.9, carbs: 8.8, fat: 0.4, unit: "buah", defaultAmount: 5 },
+    "cabai merah": { cal: 40.0, protein: 1.9, carbs: 8.8, fat: 0.4, unit: "buah", defaultAmount: 5 },
     "cabai": { cal: 40.0, protein: 1.9, carbs: 8.8, fat: 0.4, unit: "buah", defaultAmount: 5 },
     "wortel": { cal: 41.0, protein: 0.9, carbs: 9.6, fat: 0.2, unit: "gram", defaultAmount: 100 },
     "tomat": { cal: 18.0, protein: 0.9, carbs: 3.9, fat: 0.2, unit: "buah", defaultAmount: 1 },
@@ -941,7 +950,7 @@ function populateCookingIngredientSelect() {
     // Tambah optgroup untuk preset umum
     const groupCommon = document.createElement('optgroup');
     groupCommon.label = '🍳 Bahan Masakan Umum:';
-    const commonNames = ["Dada Ayam", "Daging Sapi", "Telur Ayam", "Tahu Putih", "Tempe", "Kangkung", "Bawang Merah & Putih", "Cabai Red", "Wortel", "Kecap Manis", "Minyak"];
+    const commonNames = ["Dada Ayam", "Daging Sapi", "Telur Ayam", "Tahu Putih", "Tempe", "Kangkung", "Bawang Merah & Putih", "Cabai Merah", "Wortel", "Kecap Manis", "Minyak"];
     commonNames.forEach(name => {
         if (!pantryItems.some(p => p.name.toLowerCase() === name.toLowerCase())) {
             const opt = document.createElement('option');
@@ -1048,8 +1057,8 @@ function updateLivePortionPreview() {
     const totalCal = Math.round(factor * cal100 * 10) / 10;
     const totalP = Math.round(factor * p100 * 10) / 10;
 
-    const unitLabel = unit === 'gram' ? `${totalGrams}g` : `${amount} ${unit} (${totalGrams}g)`;
-    previewEl.innerHTML = `👉 <strong>${unitLabel} ${rawName}</strong> = <span style="color:#34d399;">${totalCal} kcal</span> • <span style="color:#60a5fa;">${totalP}g Protein</span>`;
+    const unitLabel = unit === 'gram' ? `${totalGrams}g` : `${amount} ${escapeHtml(unit)} (${totalGrams}g)`;
+    previewEl.innerHTML = `👉 <strong>${unitLabel} ${escapeHtml(rawName)}</strong> = <span style="color:#34d399;">${totalCal} kcal</span> • <span style="color:#60a5fa;">${totalP}g Protein</span>`;
 }
 
 function handleAddCookingIngredient(e) {
@@ -1150,14 +1159,14 @@ function renderCookingIngredientsList() {
     cookingRecipeItems.forEach((item, idx) => {
         const card = document.createElement('div');
         card.className = 'portion-item-card';
-        const unitDesc = item.unit === 'gram' ? `${item.totalGrams}g` : `${item.amount} ${item.unit} (${item.totalGrams}g)`;
+        const unitDesc = item.unit === 'gram' ? `${item.totalGrams}g` : `${item.amount} ${escapeHtml(item.unit)} (${item.totalGrams}g)`;
         card.innerHTML = `
             <div>
-                <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">${item.name}</div>
+                <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">${escapeHtml(item.name)}</div>
                 <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">
                     <span>Takaran: <strong style="color:var(--text-main);">${unitDesc}</strong></span> • 
-                    <span style="color: #34d399; font-weight: 600;">🔥 ${item.calories} kcal</span> • 
-                    <span style="color: #60a5fa; font-weight: 600;">🥩 ${item.protein}g Protein</span>
+                    <span style="color: #34d399; font-weight: 600;">🔥 ${Number(item.calories) || 0} kcal</span> • 
+                    <span style="color: #60a5fa; font-weight: 600;">🥩 ${Number(item.protein) || 0}g Protein</span>
                 </div>
             </div>
             <button onclick="removeCookingIngredient(${idx})" style="background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 4px 8px;" title="Hapus">✕</button>
@@ -1194,7 +1203,32 @@ async function logCookingDishToTracker() {
     const customTitle = dishNameInput ? dishNameInput.value.trim() : '';
     const title = customTitle || `Masakan Buatan (${cookingRecipeItems.map(i => i.name).slice(0, 2).join(' & ')})`;
 
-    await logRecipeToTracker(title, Math.round(totCal), Math.round(totP), Math.round(totC), Math.round(totF));
+    const payload = {
+        recipe_title: title,
+        meal_type: 'Makan Siang',
+        calories: Math.round(totCal),
+        protein: Math.round(totP),
+        carbs: Math.round(totC),
+        fat: Math.round(totF)
+    };
+    try {
+        const res = await fetch('/api/daily-logs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.status === 'success') {
+            await loadDailyLogs();
+            alert(`"${title}" berhasil ditambahkan ke catatan makan.`);
+        } else {
+            alert('Gagal mencatat masakan: ' + (json.message || 'Terjadi kesalahan.'));
+            return;
+        }
+    } catch (err) {
+        dailyLogs.unshift({ id: Date.now(), ...payload });
+        updateTrackerUI();
+    }
     switchToTab('tracker-tab');
 }
 
@@ -1319,17 +1353,17 @@ function renderIngredientsSummaryList() {
         const itemsHtml = items.map(item => `
             <div style="display:flex; justify-content:space-between; align-items:center; background: rgba(15,23,42,0.5); padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 6px;">
                 <div style="display:flex; align-items:center; gap:8px;">
-                    <span style="font-size:14px; color: var(--text-main); font-weight:600;">${item.name}</span>
-                    <span style="font-size:11px; color:#94a3b8;">(${item.calories_per_100g} kcal/100g)</span>
+                    <span style="font-size:14px; color: var(--text-main); font-weight:600;">${escapeHtml(item.name)}</span>
+                    <span style="font-size:11px; color:#94a3b8;">(${Number(item.calories_per_100g) || 0} kcal/100g)</span>
                 </div>
-                <button onclick="handleDeleteIngredient(${item.id}, '${item.name.replace(/'/g, "\\'")}')" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:12px; padding:4px 8px;" title="Hapus bahan">Hapus</button>
+                <button type="button" class="btn-delete-ingredient" data-id="${Number(item.id)}" style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:12px; padding:4px 8px;" title="Hapus bahan">Hapus</button>
             </div>
         `).join('');
 
         catBlock.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
                 <span style="font-weight:700; font-size:13px; color: ${badgeColor}; display:flex; align-items:center; gap:6px;">
-                    <span>${categoryLabel}</span> ${category}
+                    <span>${categoryLabel}</span> ${escapeHtml(category)}
                 </span>
                 <span style="font-size:11px; background:${badgeBg}; color:${badgeColor}; padding:2px 8px; border-radius:20px; font-weight:600;">
                     ${items.length} bahan
@@ -1339,6 +1373,13 @@ function renderIngredientsSummaryList() {
                 ${itemsHtml}
             </div>
         `;
+        catBlock.querySelectorAll('.btn-delete-ingredient').forEach(btn => {
+            const ingId = Number(btn.dataset.id);
+            const matched = items.find(i => i.id === ingId);
+            if (matched) {
+                btn.addEventListener('click', () => handleDeleteIngredient(matched.id, matched.name));
+            }
+        });
         container.appendChild(catBlock);
     }
 }

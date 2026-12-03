@@ -240,10 +240,10 @@ class RecipeService:
         Menambahkan bahan makanan baru ke dalam kategori yang dipilih.
         Kategori yang didukung: 'Protein & Daging' dan 'Sayuran & Bumbu'.
         """
-        if not name or not str(name).strip():
+        if not isinstance(name, str) or not name.strip():
             raise ValueError("Nama bahan makanan tidak boleh kosong.")
 
-        clean_name = str(name).strip()
+        clean_name = name.strip()
         optional_ingredient = OPTIONAL_RECIPE_INGREDIENTS.get(clean_name.casefold())
 
         for existing_category, items in self.ingredients_data.items():
@@ -276,16 +276,23 @@ class RecipeService:
 
         if optional_ingredient:
             cal = optional_ingredient["calories_per_100g"]
+        elif calories_per_100g is None or calories_per_100g == '':
+            cal = 50
         else:
+            if isinstance(calories_per_100g, bool):
+                raise ValueError("Estimasi kalori per 100g harus berupa angka numerik.")
             try:
-                cal = int(calories_per_100g) if calories_per_100g is not None else 50
+                raw_cal = float(calories_per_100g)
             except (ValueError, TypeError):
-                cal = 50
+                raise ValueError("Estimasi kalori per 100g harus berupa angka numerik.")
+            if not (0 <= raw_cal <= 1000):
+                raise ValueError("Estimasi kalori per 100g harus bernilai antara 0 dan 1000 kcal.")
+            cal = int(round(raw_cal))
 
         new_item = {
             "id": new_id,
             "name": clean_name,
-            "calories_per_100g": max(cal, 0)
+            "calories_per_100g": cal
         }
 
         self.ingredients_data[target_category].append(new_item)
