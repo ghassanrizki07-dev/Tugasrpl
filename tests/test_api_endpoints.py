@@ -524,12 +524,20 @@ class TestFlaskSecurityAndPostDeployFixes(unittest.TestCase):
         self.assertIn(b'/static/css/style.css', res_index.data)
         self.assertIn(b'/static/js/app.js', res_index.data)
 
-    def test_python_version_file_configured_for_vercel(self):
-        """Memverifikasi .python-version tersedia agar Vercel tidak memberi warning runtime."""
-        py_ver_path = os.path.join(self.root_dir, '.python-version')
-        self.assertTrue(os.path.exists(py_ver_path))
-        with open(py_ver_path, 'r', encoding='utf-8') as f:
-            self.assertTrue(f.read().strip().startswith('3.12'))
+    def test_vercel_python_function_entrypoint_configured(self):
+        """Memverifikasi Vercel diarahkan ke entry point Flask yang tersedia."""
+        with open(os.path.join(self.root_dir, 'vercel.json'), 'r', encoding='utf-8') as f:
+            config = json.load(f)
+
+        self.assertTrue(any(
+            build.get('src') == 'api/index.py' and build.get('use') == '@vercel/python'
+            for build in config.get('builds', [])
+        ))
+        self.assertTrue(any(
+            route.get('dest') == 'api/index.py'
+            for route in config.get('routes', [])
+        ))
+        self.assertTrue(os.path.isfile(os.path.join(self.root_dir, 'api', 'index.py')))
 
     def test_session_cookie_security_flags_configured(self):
         """Memverifikasi SESSION_COOKIE_HTTPONLY dan SAMESITE aktif."""
