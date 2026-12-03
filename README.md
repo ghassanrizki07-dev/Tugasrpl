@@ -151,14 +151,27 @@ Pilihan tujuan disimpan di profil akun dan dipakai sebagai batas target pada Nut
 
 ```text
 Tugasrpl/
-├── app.py                   # Flask application dan REST API
-├── services/                # Layanan auth, resep, kalori, pantry, dan tracker
-├── templates/               # Halaman HTML
-├── static/                  # CSS dan JavaScript
+├── api/
+│   └── index.py             # Entry point deployment Vercel
+├── docs/
+│   ├── media/
+│   │   └── Demo.mp4
+│   ├── checklist_mvp.md
+│   ├── HowToRun.md
+│   └── SECURITY_AND_LOGS.md
+├── services/                # Logika autentikasi, resep, kalori, dan penyimpanan
+├── static/
+│   ├── css/style.css
+│   └── js/app.js
+├── templates/               # Template halaman Flask
 ├── tests/                   # Unit dan API tests
+├── app.py                   # Aplikasi Flask
 ├── requirements.txt         # Dependensi Python
-└── cookfit.db               # Database SQLite lokal (dibuat saat aplikasi dijalankan)
+├── vercel.json              # Konfigurasi deployment
+└── push_to_github.bat       # Helper Git untuk Windows
 ```
+
+Dokumentasi tambahan: [panduan menjalankan](docs/HowToRun.md), [checklist MVP](docs/checklist_mvp.md), dan [laporan security dan logs](docs/SECURITY_AND_LOGS.md). Database SQLite lokal dibuat saat aplikasi dijalankan dan diabaikan oleh Git.
 
 ---
 

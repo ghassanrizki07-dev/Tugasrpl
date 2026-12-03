@@ -68,7 +68,7 @@ Database SQLite akan dibuat atau disiapkan otomatis saat aplikasi dijalankan. Fi
 
 ### Menyiapkan database deployment Vercel
 
-Vercel memerlukan PostgreSQL persisten karena file lokal tidak bertahan antar-instance. Buat database PostgreSQL (misalnya Neon), lalu tambahkan connection string sebagai environment variable `DATABASE_URL` pada pengaturan proyek Vercel dan redeploy. Jangan simpan connection string di repository atau kirim melalui chat. Rincian ada di bagian **Database persisten untuk Vercel** pada [README.md](./README.md).
+Vercel memerlukan PostgreSQL persisten karena file lokal tidak bertahan antar-instance. Buat database PostgreSQL (misalnya Neon), lalu tambahkan connection string sebagai environment variable `DATABASE_URL` pada pengaturan proyek Vercel dan redeploy. Jangan simpan connection string di repository atau kirim melalui chat. Rincian ada di bagian **Database persisten untuk Vercel** pada [README.md](../README.md).
 
 ## Cara Menggunakan Aplikasi
 
