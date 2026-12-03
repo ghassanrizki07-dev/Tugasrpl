@@ -78,9 +78,9 @@ Berikut adalah standar pencatatan log yang aman (tidak membocorkan data sensitif
 ## 4. Status Eksekusi Test Suite
 
 ```text
-Ran 222 tests
+Ran 237 tests
 
-OK (222/222 tests passed, 0 failures, 0 errors)
+OK (237/237 tests passed, 0 failures, 0 errors)
 ```
-Rinciannya 192 tes service/unit dan 30 tes API. Jumlah tes service/unit belum mencapai target P11 sebanyak 200. Tes lokal memverifikasi persistensi lintas instance service dan isolasi data pengguna dengan SQLite sementara; hasil tersebut belum membuktikan koneksi Neon atau deployment live. Sebelas temuan P10 telah dicatat sebagai [GitHub Issues #1–#11](https://github.com/ghassanrizki07-dev/Tugasrpl/issues), tetapi semuanya tetap terbuka sampai deployment live diverifikasi.
+Rinciannya 207 tes service/unit (memenuhi target minimal P11 sebanyak 200 UT) dan 30 tes API. Tes lokal memverifikasi persistensi lintas instance service dan isolasi data pengguna dengan SQLite sementara; hasil tersebut belum membuktikan koneksi Neon atau deployment live sampai `DATABASE_URL`/`POSTGRES_URL` dipasang di Vercel. Sebelas temuan P10 telah dicatat sebagai [GitHub Issues #1–#11](https://github.com/ghassanrizki07-dev/Tugasrpl/issues).
 

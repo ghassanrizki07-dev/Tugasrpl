@@ -12,7 +12,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from services.database import Database
+from services.database import Database, resolve_database_url
 
 
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "cookfit.db")
@@ -21,7 +21,7 @@ DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 class AuthService:
     def __init__(self, db_path: str = None, database: Database = None):
         if database is None:
-            database_url = os.environ.get("DATABASE_URL")
+            database_url = resolve_database_url()
             if os.environ.get("VERCEL") and not database_url and not db_path:
                 raise RuntimeError(
                     "DATABASE_URL must be configured in Vercel to use persistent CookFit storage."

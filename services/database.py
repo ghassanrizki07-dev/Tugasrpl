@@ -138,11 +138,19 @@ class Database:
                 )
 
 
+def resolve_database_url(env=None):
+    """Mengambil URL database dari DATABASE_URL atau fallback POSTGRES_URL / NEON_DATABASE_URL."""
+    source = os.environ if env is None else env
+    for key in ("DATABASE_URL", "POSTGRES_URL", "NEON_DATABASE_URL"):
+        raw = source.get(key)
+        if raw and raw.strip():
+            return raw.strip()
+    return None
+
+
 def create_database_for_app():
-    database_url = os.environ.get("DATABASE_URL")
+    database_url = resolve_database_url()
     is_vercel = bool(os.environ.get("VERCEL"))
-    if database_url:
-        database_url = database_url.strip()
     if is_vercel and not database_url:
         raise RuntimeError(
             "DATABASE_URL must be configured in Vercel to use persistent CookFit storage."

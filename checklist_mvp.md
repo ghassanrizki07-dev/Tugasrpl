@@ -4,9 +4,9 @@
 
 - **Hasil keseluruhan:** PASSED
 - **Perintah:** `python -m unittest discover -s tests -v`
-- **Ringkasan terakhir:** 222 tes berhasil, 0 gagal, 0 error (192 tes service/unit dan 30 tes API).
-- **Target P11:** Belum terpenuhi: jumlah tes service/unit masih kurang 8 dari target 200.
-- **Terakhir dijalankan:** 26 November 2026
+- **Ringkasan terakhir:** 237 tes berhasil, 0 gagal, 0 error (207 tes service/unit dan 30 tes API).
+- **Target P11:** Terpenuhi — 207 tes service/unit (melebihi minimal 200 unit test), total 237 tes.
+- **Terakhir dijalankan:** 3 Desember 2026
 - **Batasan deployment:** Pengujian lokal tidak membuktikan data persisten pada Vercel. Uji browser live menemukan API `/api/auth/me` dan `/api/daily-logs` merespons HTTP 401 setelah halaman dimuat ulang.
 - **CI/deploy otomatis:** Belum dibuktikan; repositori GitHub saat ini tidak memiliki workflow GitHub Actions.
 - **Efek test gagal:** Demonstrasi assertion gagal menghasilkan status `FAILED` dan exit code 1. Ini membuktikan runner memberi sinyal gagal, tetapi bukan bukti pipeline CI karena workflow belum tersedia.
@@ -61,5 +61,5 @@ Temuan 1–4 diamati langsung pada deployment; temuan 5–11 ditelusuri pada imp
 
 - Unit test menguji service autentikasi, resep/pantry, kalkulasi nutrisi, tracker, dan daftar belanja.
 - API test menguji route Flask, autentikasi sesi, validasi request, serta siklus fitur utama.
-- Penghitungan setelah penambahan tes storage: 192 tes service/unit dan 30 tes API. Tes API tidak dihitung sebagai unit test untuk target minimal 200.
+- Penghitungan setelah penambahan tes storage: 207 tes service/unit dan 30 tes API (total 237 tes). Target P11 minimal 200 unit test telah terpenuhi.
 - Status **PASSED** berarti rangkaian tes otomatis di atas lulus pada saat dijalankan. Interaksi visual browser, termasuk filter pencarian di antarmuka, belum memiliki tes browser otomatis khusus.
