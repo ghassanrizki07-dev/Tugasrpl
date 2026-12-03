@@ -171,7 +171,7 @@ Tugasrpl/
 └── push_to_github.bat       # Helper Git untuk Windows
 ```
 
-Dokumentasi tambahan: [panduan menjalankan](docs/HowToRun.md), [checklist MVP](docs/checklist_mvp.md), dan [laporan security dan logs](docs/SECURITY_AND_LOGS.md). Database SQLite lokal dibuat saat aplikasi dijalankan dan diabaikan oleh Git.
+Dokumentasi tambahan: [panduan menjalankan](docs/HowToRun.md), [checklist MVP](docs/checklist_mvp.md), dan [laporan security dan logs](docs/SECURITY_AND_LOGS.md). Database SQLite lokal dibuat saat aplikasi dijalankan dan diabaikan oleh Git. Catatan: `docs/media/Demo.mp4` saat ini hanya berisi 2 byte, jadi bukan video yang dapat diputar.
 
 ---
 
