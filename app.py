@@ -285,6 +285,7 @@ def calculate_bmr_endpoint():
     age = data.get('age')
     activity = data.get('activity_level', 1.375)
     goal = data.get('goal', 'maintain')
+    goal_calories = data.get('goal_calories')
     name = data.get('name')
 
     try:
@@ -294,7 +295,8 @@ def calculate_bmr_endpoint():
             height_cm=float(height),
             age_years=int(age),
             activity_level=float(activity),
-            goal=str(goal)
+            goal=str(goal),
+            goal_calories=goal_calories,
         )
 
         # Simpan BMR & TDEE ke profil user di database secara terisolasi per akun
@@ -309,7 +311,8 @@ def calculate_bmr_endpoint():
                 activity_level=float(activity),
                 bmr=metrics['bmr'],
                 tdee=metrics['tdee'],
-                goal=metrics['goal']
+                goal=metrics['goal'],
+                goal_calories=metrics['goal_calories'] if metrics['goal'] != 'maintain' else None,
             )
             if name:
                 session['display_name'] = name

@@ -59,6 +59,7 @@ class Database:
             Column("bmr", Integer, nullable=False, server_default="0"),
             Column("tdee", Integer, nullable=False, server_default="0"),
             Column("goal", String(16), nullable=False, server_default="maintain"),
+            Column("goal_calories", Integer, nullable=False, server_default="300"),
             Column("created_at", DateTime, nullable=False, server_default=text("CURRENT_TIMESTAMP")),
             Column("updated_at", DateTime, nullable=False, server_default=text("CURRENT_TIMESTAMP")),
         )
@@ -127,6 +128,11 @@ class Database:
             with self.engine.begin() as connection:
                 connection.exec_driver_sql(
                     "ALTER TABLE users ADD COLUMN goal VARCHAR(16) NOT NULL DEFAULT 'maintain'"
+                )
+        if "goal_calories" not in columns:
+            with self.engine.begin() as connection:
+                connection.exec_driver_sql(
+                    "ALTER TABLE users ADD COLUMN goal_calories INTEGER NOT NULL DEFAULT 300"
                 )
         ingredient_columns = {
             column["name"] for column in inspector.get_columns("user_ingredients")

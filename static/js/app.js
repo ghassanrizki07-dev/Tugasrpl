@@ -23,6 +23,7 @@ let userProfile = {
     bmr: 0,
     tdee: 0,
     goal: 'maintain',
+    goal_calories: 300,
     daily_calorie_target: 0
 };
 
@@ -220,6 +221,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderIngredientsSummaryList();
     updateTrackerUI();
     updateProfileUI();
+    updateGoalCaloriesInput();
     initCookingCalculator();
 });
 
@@ -269,8 +271,9 @@ async function loadCurrentUser() {
             userProfile.bmr = Number(user.bmr) || 0;
             userProfile.tdee = Number(user.tdee) || 0;
             userProfile.goal = user.goal || 'maintain';
+            userProfile.goal_calories = Number(user.goal_calories) || 300;
             userProfile.daily_calorie_target = calculateDailyCalorieTarget(
-                userProfile.tdee, userProfile.bmr, userProfile.goal
+                userProfile.tdee, userProfile.bmr, userProfile.goal, userProfile.goal_calories
             );
 
             // Update form fields profil
@@ -281,6 +284,7 @@ async function loadCurrentUser() {
             const ageEl = document.getElementById('prof-age');
             const activityEl = document.getElementById('prof-activity');
             const goalEl = document.getElementById('prof-goal');
+            const goalCaloriesEl = document.getElementById('prof-goal-calories');
 
             if (nameEl) nameEl.value = userProfile.name;
             if (genderEl) genderEl.value = userProfile.gender;
@@ -289,6 +293,8 @@ async function loadCurrentUser() {
             if (ageEl) ageEl.value = userProfile.age > 0 ? userProfile.age : '';
             if (activityEl) activityEl.value = userProfile.activity_level;
             if (goalEl) goalEl.value = userProfile.goal;
+            if (goalCaloriesEl) goalCaloriesEl.value = userProfile.goal_calories;
+            updateGoalCaloriesInput();
 
             updateProfileUI();
             updateTrackerUI();
@@ -791,9 +797,38 @@ function updateProfileUI() {
     if (targetEl) targetEl.textContent = `${userProfile.daily_calorie_target || userProfile.tdee || 0} kcal`;
 }
 
-function calculateDailyCalorieTarget(tdee, bmr, goal) {
-    if (goal === 'cutting') return Math.max(bmr, tdee - 300);
-    if (goal === 'bulking') return tdee + 300;
+function updateGoalCaloriesInput() {
+    const goalEl = document.getElementById('prof-goal');
+    const groupEl = document.getElementById('prof-goal-calories-group');
+    const labelEl = document.getElementById('prof-goal-calories-label');
+    const hintEl = document.getElementById('prof-goal-calories-hint');
+    const inputEl = document.getElementById('prof-goal-calories');
+    if (!goalEl || !groupEl) return;
+
+    const goal = goalEl.value;
+    if (goal === 'cutting') {
+        groupEl.style.display = 'block';
+        if (labelEl) labelEl.textContent = 'Target Pengurangan Kalori Cutting (kcal/hari)';
+        if (hintEl) hintEl.textContent = 'Contoh: isi 1000 untuk mengurangi 1000 kcal per hari dari TDEE (minimal sebesar BMR).';
+        if (inputEl && (!inputEl.value || Number(inputEl.value) <= 0)) {
+            inputEl.value = userProfile.goal_calories || 300;
+        }
+    } else if (goal === 'bulking') {
+        groupEl.style.display = 'block';
+        if (labelEl) labelEl.textContent = 'Target Penambahan Kalori Bulking (kcal/hari)';
+        if (hintEl) hintEl.textContent = 'Contoh: isi 1000 untuk menambah 1000 kcal per hari dari TDEE.';
+        if (inputEl && (!inputEl.value || Number(inputEl.value) <= 0)) {
+            inputEl.value = userProfile.goal_calories || 300;
+        }
+    } else {
+        groupEl.style.display = 'none';
+    }
+}
+
+function calculateDailyCalorieTarget(tdee, bmr, goal, goalCalories = 300) {
+    const delta = Number(goalCalories) > 0 ? Math.round(Number(goalCalories)) : 300;
+    if (goal === 'cutting') return Math.max(bmr, tdee - delta);
+    if (goal === 'bulking') return tdee + delta;
     return tdee;
 }
 
@@ -807,9 +842,18 @@ async function saveProfile(e) {
     const age = parseInt(document.getElementById('prof-age').value);
     const activity = parseFloat(document.getElementById('prof-activity').value) || 1.375;
     const goal = document.getElementById('prof-goal').value;
+    const goalCaloriesEl = document.getElementById('prof-goal-calories');
+    const goalCalories = goal === 'maintain'
+        ? 0
+        : (goalCaloriesEl ? parseInt(goalCaloriesEl.value, 10) : 300);
 
     if (!weight || weight <= 0 || !height || height <= 0 || !age || age <= 0) {
         alert('Harap isi Berat Badan, Tinggi Badan, dan Usia yang valid (lebih dari 0).');
+        return;
+    }
+
+    if (goal !== 'maintain' && (!goalCalories || goalCalories < 1 || goalCalories > 3000)) {
+        alert('Harap isi jumlah kalori ' + goal + ' antara 1 sampai 3000 kcal.');
         return;
     }
 
@@ -824,15 +868,19 @@ async function saveProfile(e) {
                 height,
                 age,
                 activity_level: activity,
-                goal
+                goal,
+                goal_calories: goal !== 'maintain' ? goalCalories : null
             })
         });
         if (res.status === 401) {
             window.location.replace('/login');
             return;
         }
-        if (!res.ok) throw new Error(`Gagal menyimpan profil (HTTP ${res.status}).`);
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            alert('Gagal: ' + (json.message || `Terjadi kesalahan (HTTP ${res.status}).`));
+            return;
+        }
         if (json.status === 'success') {
             userProfile = {
                 name,
@@ -844,6 +892,7 @@ async function saveProfile(e) {
                 bmr: json.data.bmr,
                 tdee: json.data.tdee,
                 goal: json.data.goal,
+                goal_calories: json.data.goal_calories || goalCalories || 300,
                 daily_calorie_target: json.data.daily_calorie_target,
                 target_macros: json.data.target_macros
             };
