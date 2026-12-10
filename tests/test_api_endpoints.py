@@ -630,6 +630,23 @@ class TestFlaskSecurityAndPostDeployFixes(unittest.TestCase):
         res = self.client.post('/api/shopping-list/generate', json={"missing_ingredients": "bukan_list"})
         self.assertEqual(res.status_code, 400)
 
+    def test_health_endpoint_and_vercel_startup_fallback(self):
+        """GET /api/health mengembalikan 200 dan startup Vercel fallback ke tmp tanpa crash 500."""
+        from unittest.mock import patch
+        import app as app_module
+
+        res = self.client.get('/api/health')
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(json.loads(res.data)["status"], "ok")
+
+        with patch.dict(os.environ, {"VERCEL": "1", "DATABASE_URL": "", "POSTGRES_URL": "", "NEON_DATABASE_URL": ""}):
+            db, mode = app_module._initialize_database()
+            try:
+                self.assertIsNotNone(db)
+                self.assertEqual(mode, "temporary_sqlite_tmp")
+            finally:
+                db.engine.dispose()
+
 
 for _name, _method, _path in [
     ("unauth_get_recipes", "GET", "/api/recipes"),

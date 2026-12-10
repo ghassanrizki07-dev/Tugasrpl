@@ -16,14 +16,17 @@ from services.calorie_service import CalorieService
 from services.tracker_service import TrackerService
 from services.shopping_service import ShoppingService
 from services.auth_service import AuthService
-from services.database import create_database_for_app
+from services.database import Database, create_database_for_app
 from services.persistent_store import PersistentStore
+import logging
 import os
 import hashlib
 import secrets
+import tempfile
 from whitenoise import WhiteNoise
 
 app = Flask(__name__, static_folder='static', static_url_path='/static')
+logger = logging.getLogger(__name__)
 
 
 def _resolve_secret_key() -> str:
@@ -55,14 +58,36 @@ def _get_json_dict() -> dict:
 static_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 app.wsgi_app = WhiteNoise(app.wsgi_app, root=static_dir, prefix='static/')
 
+
+def _initialize_database():
+    """Menginisialisasi koneksi database utama dengan fallback /tmp di Vercel jika DATABASE_URL belum diset."""
+    try:
+        db = create_database_for_app()
+        mode = 'postgresql' if db is not None else 'local_sqlite'
+        return db, mode
+    except RuntimeError as err:
+        logger.warning(
+            "Database PostgreSQL Vercel belum dikonfigurasi (%s). Menggunakan fallback sementara /tmp/cookfit.db.",
+            err,
+        )
+        tmp_db_path = os.path.join(tempfile.gettempdir(), 'cookfit.db')
+        return Database(db_path=tmp_db_path), 'temporary_sqlite_tmp'
+
+
 # Inisialisasi Service untuk seluruh fitur MVP
-database = create_database_for_app()
+database, storage_mode = _initialize_database()
 persistent_store = PersistentStore(database) if database else None
 recipe_service = RecipeService(persistent_store=persistent_store)
 calorie_service = CalorieService()
 shopping_service = ShoppingService(persistent_store=persistent_store)
 tracker_service = TrackerService(persistent_store=persistent_store)
 auth_service = AuthService(database=database)
+
+
+@app.route('/api/health', methods=['GET'])
+def health_endpoint():
+    """Healthcheck endpoint untuk memverifikasi status server dan mode penyimpanan."""
+    return jsonify({'status': 'ok', 'storage': storage_mode})
 
 
 # ==========================================
