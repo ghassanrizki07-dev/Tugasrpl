@@ -6,7 +6,7 @@
     <title>CookFit - Rekomendasi Resep & Penghitung Kalori Harian</title>
     <meta name="description" content="Aplikasi mobile web CookFit untuk rekomendasi resep berdasarkan isi kulkas & kalkulator nutrisi harian.">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version) }}">
 </head>
 <body>
 
@@ -293,15 +293,15 @@
             <button class="modal-close" onclick="closeModal()">Tutup</button>
             <h3 id="modal-recipe-title" style="font-size: 18px; margin-bottom: 14px; color: var(--text-main);"></h3>
             
-            <h4 style="font-size: 14px; color: #60a5fa; margin-bottom: 8px;">Bahan & Rincian Kalori</h4>
+            <h4 class="modal-heading">Bahan &amp; Rincian Kalori</h4>
             <ul id="modal-ingredients-list" style="padding-left: 20px; font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;"></ul>
 
-            <h4 style="font-size: 14px; color: #34d399; margin-bottom: 8px;">Langkah Memasak</h4>
-            <div id="modal-instructions" style="font-size: 13px; color: var(--text-main); line-height: 1.7; background: rgba(15,23,42,0.6); padding: 12px; border-radius: 12px; border: 1px solid var(--card-border);"></div>
+            <h4 class="modal-heading">Langkah Memasak</h4>
+            <div id="modal-instructions" class="modal-steps" style="font-size: 13px; line-height: 1.7; padding: 12px; border-radius: 12px;"></div>
         </div>
     </div>
 
     <!-- Custom JS -->
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v=asset_version) }}"></script>
 </body>
 </html>

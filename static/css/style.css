@@ -1350,10 +1350,48 @@ body {
 .recipe-card,
 .auth-card,
 .macro-box,
-.modal-content {
+.modal-content,
+.modal-card {
     background: #ffffff;
     border-color: #e2e2e2;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.modal-overlay {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.modal-card {
+    color: var(--text-main);
+    padding: 22px 20px 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+}
+
+.modal-card h3 {
+    padding-right: 84px;
+}
+
+.modal-card .modal-heading {
+    color: var(--text-main);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.modal-card .modal-steps {
+    background: #f5f5f5;
+    color: var(--text-main);
+    border: 1px solid #e2e2e2;
+}
+
+.modal-card .modal-close {
+    width: auto;
+    height: auto;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
 }
 
 .recipe-card:hover {
