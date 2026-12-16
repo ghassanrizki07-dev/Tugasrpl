@@ -1690,8 +1690,11 @@ button {
     justify-content: center;
 }
 
-.toast-error .toast-icon { background: #b91c1c; }
-.toast-warning .toast-icon { background: #b45309; }
+.toast-warning .toast-icon {
+    background: #ffffff;
+    color: #171717;
+    box-shadow: inset 0 0 0 2px #171717;
+}
 
 .toast-msg {
     flex: 1;
@@ -1761,11 +1764,6 @@ button {
     background: #171717;
     color: #ffffff;
     border: 1px solid #171717;
-}
-
-.confirm-btn-ok.danger {
-    background: #b91c1c;
-    border-color: #b91c1c;
 }
 
 .confirm-btn:focus-visible {

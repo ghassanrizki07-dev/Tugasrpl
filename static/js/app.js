@@ -1529,7 +1529,7 @@ function renderIngredientsSummaryList() {
 }
 
 async function handleDeleteIngredient(id, name) {
-    if (!(await showConfirm(`Hapus "${name}" dari Pantry?`, { confirmText: 'Hapus', danger: true }))) return;
+    if (!(await showConfirm(`Hapus "${name}" dari Pantry?`, { confirmText: 'Hapus' }))) return;
 
     try {
         const res = await fetch(`/api/ingredients/${id}`, { method: 'DELETE' });
