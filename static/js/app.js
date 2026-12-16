@@ -786,7 +786,7 @@ function renderLogList() {
 }
 
 // ==========================================
-// PROFILE & BMR/TDEE CALCULATOR (Connected to Backend)
+// PROFILE & CALORIE CALCULATOR (BMR/TDEE, Connected to Backend)
 // ==========================================
 function updateProfileUI() {
     const bmrEl = document.getElementById('disp-bmr');
@@ -808,15 +808,15 @@ function updateGoalCaloriesInput() {
     const goal = goalEl.value;
     if (goal === 'cutting') {
         groupEl.style.display = 'block';
-        if (labelEl) labelEl.textContent = 'Target Pengurangan Kalori Cutting (kcal/hari)';
-        if (hintEl) hintEl.textContent = 'Contoh: isi 1000 untuk mengurangi 1000 kcal per hari dari TDEE (minimal sebesar BMR).';
+        if (labelEl) labelEl.textContent = 'Kurangi berapa kalori per hari?';
+        if (hintEl) hintEl.textContent = 'Contoh: isi 500 untuk makan 500 kcal lebih sedikit dari kalori yang terbakar.';
         if (inputEl && (!inputEl.value || Number(inputEl.value) <= 0)) {
             inputEl.value = userProfile.goal_calories || 300;
         }
     } else if (goal === 'bulking') {
         groupEl.style.display = 'block';
-        if (labelEl) labelEl.textContent = 'Target Penambahan Kalori Bulking (kcal/hari)';
-        if (hintEl) hintEl.textContent = 'Contoh: isi 1000 untuk menambah 1000 kcal per hari dari TDEE.';
+        if (labelEl) labelEl.textContent = 'Tambah berapa kalori per hari?';
+        if (hintEl) hintEl.textContent = 'Contoh: isi 500 untuk makan 500 kcal lebih banyak dari kalori yang terbakar.';
         if (inputEl && (!inputEl.value || Number(inputEl.value) <= 0)) {
             inputEl.value = userProfile.goal_calories || 300;
         }
@@ -905,7 +905,7 @@ async function saveProfile(e) {
 
             updateProfileUI();
             updateTrackerUI();
-            alert('Profil, BMR, dan target kalori harian berhasil disimpan.');
+            alert('Profil dan target kalori harian berhasil disimpan.');
             return;
         } else {
             alert('Gagal: ' + (json.message || 'Terjadi kesalahan kalkulasi.'));
