@@ -1474,8 +1474,42 @@ body {
     flex-shrink: 0;
 }
 
+.pantry-item {
+    background: #f7f7f7;
+    border: 1px solid #dedede;
+    color: var(--text-main);
+}
+
+.pantry-item:hover {
+    background: #efefef;
+}
+
+.pantry-item.selected {
+    background: #171717;
+    border-color: #171717;
+    box-shadow: none;
+}
+
 .pantry-name {
+    color: var(--text-main);
+}
+
+.pantry-cal {
+    color: var(--text-muted);
+}
+
+.pantry-item.selected .pantry-name {
     color: #ffffff;
+}
+
+.pantry-item.selected .pantry-cal {
+    color: #d4d4d4;
+}
+
+.pantry-item.selected .pantry-checkbox {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #171717;
 }
 
 .progress-bar-fill {
@@ -1741,4 +1775,23 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
     .toast { animation: none; transition: none; }
+}
+
+/* Label kecocokan resep: warna lebih gelap agar terbaca di tema terang */
+.match-badge.high {
+    background: #dcfce7;
+    color: #166534;
+    border-color: #86efac;
+}
+
+.match-badge.medium {
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #fcd34d;
+}
+
+.match-badge.low {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
 }
