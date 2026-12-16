@@ -1594,3 +1594,151 @@ body {
 }
 
 
+
+
+/* ==========================================
+   Notifikasi (toast) & dialog konfirmasi bawaan aplikasi
+   ========================================== */
+button {
+    font-family: inherit;
+}
+
+.toast-container {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 32px);
+    max-width: 420px;
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #ffffff;
+    color: var(--text-main);
+    border: 1px solid #dedede;
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    font-family: var(--font-family);
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+    animation: toast-in 0.2s ease-out;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.hide {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.toast-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border-radius: 50%;
+    background: #171717;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toast-error .toast-icon { background: #b91c1c; }
+.toast-warning .toast-icon { background: #b45309; }
+
+.toast-msg {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+}
+
+.confirm-card {
+    width: 100%;
+    max-width: 340px;
+    background: #ffffff;
+    color: var(--text-main);
+    border: 1px solid #e2e2e2;
+    border-radius: 20px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18);
+    font-family: var(--font-family);
+}
+
+.confirm-message {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.confirm-btn {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.confirm-btn-cancel {
+    background: #ffffff;
+    color: #222222;
+    border: 1px solid #cccccc;
+}
+
+.confirm-btn-ok {
+    background: #171717;
+    color: #ffffff;
+    border: 1px solid #171717;
+}
+
+.confirm-btn-ok.danger {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.confirm-btn:focus-visible {
+    outline: 2px solid #171717;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; transition: none; }
+}

@@ -1,5 +1,102 @@
 // CookFit Frontend Engine - Interactive Prototype
 
+// ==========================================
+// NOTIFIKASI & KONFIRMASI (pengganti alert/confirm bawaan browser)
+// ==========================================
+function showToast(message, type) {
+    const text = String(message == null ? '' : message);
+    if (!type) {
+        if (/gagal/i.test(text)) type = 'error';
+        else if (/^(Harap|Lengkapi|Bahan resep ini belum)|tidak (tersedia|ditemukan)/i.test(text)) type = 'warning';
+        else type = 'success';
+    }
+
+    let container = document.getElementById('toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toast-container';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+    while (container.children.length >= 3) container.removeChild(container.firstChild);
+
+    const icons = { success: '✓', error: '✕', warning: '!' };
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+
+    const icon = document.createElement('span');
+    icon.className = 'toast-icon';
+    icon.textContent = icons[type] || '✓';
+    const msg = document.createElement('span');
+    msg.className = 'toast-msg';
+    msg.textContent = text;
+    toast.append(icon, msg);
+    container.appendChild(toast);
+
+    let closed = false;
+    const close = () => {
+        if (closed) return;
+        closed = true;
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 200);
+    };
+    toast.addEventListener('click', close);
+    setTimeout(close, type === 'success' ? 3000 : 5000);
+}
+
+function showConfirm(message, options = {}) {
+    const { confirmText = 'Ya', cancelText = 'Batal', danger = false } = options;
+    return new Promise(resolve => {
+        const previousFocus = document.activeElement;
+        const overlay = document.createElement('div');
+        overlay.className = 'confirm-overlay';
+
+        const card = document.createElement('div');
+        card.className = 'confirm-card';
+        card.setAttribute('role', 'alertdialog');
+        card.setAttribute('aria-modal', 'true');
+
+        const msg = document.createElement('div');
+        msg.className = 'confirm-message';
+        msg.textContent = String(message);
+
+        const actions = document.createElement('div');
+        actions.className = 'confirm-actions';
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'confirm-btn confirm-btn-cancel';
+        cancelBtn.textContent = cancelText;
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'confirm-btn confirm-btn-ok' + (danger ? ' danger' : '');
+        okBtn.textContent = confirmText;
+        actions.append(cancelBtn, okBtn);
+        card.append(msg, actions);
+        overlay.appendChild(card);
+        document.body.appendChild(overlay);
+
+        const finish = result => {
+            document.removeEventListener('keydown', onKey, true);
+            overlay.remove();
+            if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+            resolve(result);
+        };
+        const onKey = e => {
+            if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+            else if (e.key === 'Tab') {
+                e.preventDefault();
+                (document.activeElement === okBtn ? cancelBtn : okBtn).focus();
+            }
+        };
+        document.addEventListener('keydown', onKey, true);
+        cancelBtn.addEventListener('click', () => finish(false));
+        okBtn.addEventListener('click', () => finish(true));
+        overlay.addEventListener('click', e => { if (e.target === overlay) finish(false); });
+        okBtn.focus();
+    });
+}
+
 function escapeHtml(value) {
     return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -332,7 +429,7 @@ function initAccountMenu() {
 }
 
 async function handleLogout() {
-    if (!confirm('Yakin ingin keluar dari CookFit?')) return;
+    if (!(await showConfirm('Yakin ingin keluar dari CookFit?', { confirmText: 'Keluar' }))) return;
     try {
         const res = await fetch('/api/auth/logout', { method: 'POST' });
         if (!res.ok) throw new Error(`Logout gagal (HTTP ${res.status}).`);
@@ -341,7 +438,7 @@ async function handleLogout() {
         window.location.replace('/login');
     } catch (err) {
         console.error('Gagal logout:', err);
-        alert('Gagal keluar dari akun. Silakan coba lagi.');
+        showToast('Gagal keluar dari akun. Silakan coba lagi.');
     }
 }
 
@@ -603,9 +700,9 @@ function renderRecipeList(recipes) {
                     class="btn-outline-primary"
                     onclick="logRecipeToTracker(${Number(r.id)})"
                     ${r.missing_ingredients && r.missing_ingredients.length > 0
-                        ? 'disabled title="Lengkapi semua bahan di Pantry sebelum mencatat resep ini." style="opacity:0.5; cursor:not-allowed;"'
+                        ? 'disabled title="Bahan di Pantry belum lengkap, jadi resep ini belum bisa dicatat." style="opacity:0.5; cursor:not-allowed;"'
                         : ''}
-                >+ Log Makan</button>
+                >+ Catat</button>
             </div>
         `;
 
@@ -619,7 +716,7 @@ function renderRecipeList(recipes) {
 function viewRecipeDetail(recipeId) {
     const r = currentRecipes.find(item => item.id === recipeId);
     if (!r) {
-        alert('Detail resep tidak tersedia. Silakan muat ulang rekomendasi.');
+        showToast('Detail resep tidak tersedia. Silakan muat ulang rekomendasi.');
         return;
     }
 
@@ -663,12 +760,12 @@ async function loadDailyLogs() {
 async function logRecipeToTracker(recipeId) {
     const recipe = currentRecipes.find(item => item.id === recipeId);
     if (!recipe) {
-        alert('Resep tidak ditemukan. Silakan muat ulang daftar resep.');
+        showToast('Resep tidak ditemukan. Silakan muat ulang daftar resep.');
         return;
     }
 
     if (recipe.missing_ingredients && recipe.missing_ingredients.length > 0) {
-        alert('Lengkapi semua bahan resep di Pantry sebelum mencatatnya ke Log Makan.');
+        showToast('Bahan resep ini belum lengkap di Pantry, jadi belum bisa dicatat.');
         return;
     }
 
@@ -696,14 +793,14 @@ async function logRecipeToTracker(recipeId) {
         const json = await res.json();
         if (json.status === 'success') {
             await loadDailyLogs();
-            alert(`"${recipe.title}" berhasil ditambahkan ke catatan makan.`);
+            showToast(`"${recipe.title}" sudah dicatat ke makanan hari ini.`);
             return;
         }
-        alert('Gagal mencatat resep: ' + (json.message || 'Terjadi kesalahan.'));
+        showToast('Gagal mencatat resep: ' + (json.message || 'Terjadi kesalahan.'));
         return;
     } catch (err) {
         console.error('Gagal menghubungi backend saat mencatat resep:', err);
-        alert('Gagal menghubungi server. Resep belum dicatat.');
+        showToast('Gagal menghubungi server. Resep belum dicatat.');
         return;
     }
 }
@@ -720,10 +817,10 @@ async function deleteLogEntry(id) {
             await loadDailyLogs();
             return;
         }
-        alert('Gagal menghapus catatan: ' + (json.message || 'Terjadi kesalahan.'));
+        showToast('Gagal menghapus catatan: ' + (json.message || 'Terjadi kesalahan.'));
     } catch (err) {
         console.error('Gagal menghubungi backend saat menghapus catatan:', err);
-        alert('Gagal menghubungi server. Catatan belum dihapus.');
+        showToast('Gagal menghubungi server. Catatan belum dihapus.');
     }
 }
 
@@ -764,7 +861,7 @@ function renderLogList() {
     container.innerHTML = '';
 
     if (dailyLogs.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding: 20px; color: #94a3b8; font-size:13px;">Belum ada makanan dicatat hari ini. Klik "+ Log Makan" pada resep.</div>`;
+        container.innerHTML = `<div style="text-align:center; padding: 20px; color: #94a3b8; font-size:13px;">Belum ada makanan yang dicatat hari ini. Tekan "+ Catat" pada resep.</div>`;
         return;
     }
 
@@ -848,12 +945,12 @@ async function saveProfile(e) {
         : (goalCaloriesEl ? parseInt(goalCaloriesEl.value, 10) : 300);
 
     if (!weight || weight <= 0 || !height || height <= 0 || !age || age <= 0) {
-        alert('Harap isi Berat Badan, Tinggi Badan, dan Usia yang valid (lebih dari 0).');
+        showToast('Harap isi Berat Badan, Tinggi Badan, dan Usia yang valid (lebih dari 0).');
         return;
     }
 
     if (goal !== 'maintain' && (!goalCalories || goalCalories < 1 || goalCalories > 3000)) {
-        alert('Harap isi jumlah kalori ' + goal + ' antara 1 sampai 3000 kcal.');
+        showToast('Harap isi jumlah kalori ' + goal + ' antara 1 sampai 3000 kcal.');
         return;
     }
 
@@ -878,7 +975,7 @@ async function saveProfile(e) {
         }
         const json = await res.json().catch(() => ({}));
         if (!res.ok) {
-            alert('Gagal: ' + (json.message || `Terjadi kesalahan (HTTP ${res.status}).`));
+            showToast('Gagal: ' + (json.message || `Terjadi kesalahan (HTTP ${res.status}).`));
             return;
         }
         if (json.status === 'success') {
@@ -905,15 +1002,15 @@ async function saveProfile(e) {
 
             updateProfileUI();
             updateTrackerUI();
-            alert('Profil dan target kalori harian berhasil disimpan.');
+            showToast('Profil dan target kalori harian berhasil disimpan.');
             return;
         } else {
-            alert('Gagal: ' + (json.message || 'Terjadi kesalahan kalkulasi.'));
+            showToast('Gagal: ' + (json.message || 'Terjadi kesalahan kalkulasi.'));
             return;
         }
     } catch (err) {
         console.error('Gagal menghubungi backend:', err);
-        alert('Gagal menyimpan profil ke server. Periksa koneksi lalu coba lagi.');
+        showToast('Gagal menyimpan profil ke server. Periksa koneksi lalu coba lagi.');
         return;
     }
 }
@@ -1140,14 +1237,14 @@ function handleAddCookingIngredient(e) {
     if (name === '__custom__') {
         name = customNameInput ? customNameInput.value.trim() : '';
         if (!name) {
-            alert('Harap ketikkan nama bahan makanan kustom.');
+            showToast('Harap ketikkan nama bahan makanan kustom.');
             return;
         }
     }
 
     const amount = parseFloat(amountInput ? amountInput.value : 0);
     if (!amount || amount <= 0) {
-        alert('Harap masukkan takaran yang valid (lebih dari 0).');
+        showToast('Harap masukkan takaran yang valid (lebih dari 0).');
         return;
     }
 
@@ -1252,7 +1349,7 @@ function resetCookingIngredients() {
 
 async function logCookingDishToTracker() {
     if (cookingRecipeItems.length === 0) {
-        alert('Harap tambahkan minimal 1 bahan masakan terlebih dahulu.');
+        showToast('Harap tambahkan minimal 1 bahan masakan terlebih dahulu.');
         return;
     }
 
@@ -1290,14 +1387,14 @@ async function logCookingDishToTracker() {
         const json = await res.json();
         if (json.status === 'success') {
             await loadDailyLogs();
-            alert(`"${title}" berhasil ditambahkan ke catatan makan.`);
+            showToast(`"${title}" sudah dicatat ke makanan hari ini.`);
         } else {
-            alert('Gagal mencatat masakan: ' + (json.message || 'Terjadi kesalahan.'));
+            showToast('Gagal mencatat masakan: ' + (json.message || 'Terjadi kesalahan.'));
             return;
         }
     } catch (err) {
         console.error('Gagal menghubungi backend saat mencatat masakan:', err);
-        alert('Gagal menghubungi server. Masakan belum dicatat.');
+        showToast('Gagal menghubungi server. Masakan belum dicatat.');
         return;
     }
     switchToTab('tracker-tab');
@@ -1318,7 +1415,7 @@ async function handleAddNewIngredient(e) {
     const calories = calInput ? (parseInt(calInput.value) || 50) : 50;
 
     if (!name) {
-        alert('Harap masukkan nama bahan makanan.');
+        showToast('Harap masukkan nama bahan makanan.');
         return;
     }
 
@@ -1362,15 +1459,15 @@ async function handleAddNewIngredient(e) {
             if (nameInput) nameInput.value = '';
             if (calInput) calInput.value = '50';
 
-            alert(`Bahan "${name}" berhasil ditambahkan ke kategori "${itemCategory}" di Pantry Anda.`);
+            showToast(`Bahan "${name}" berhasil ditambahkan ke kategori "${itemCategory}" di Pantry Anda.`);
             return;
         } else {
-            alert('Gagal: ' + (json.message || 'Terjadi kesalahan'));
+            showToast('Gagal: ' + (json.message || 'Terjadi kesalahan'));
             return;
         }
     } catch (err) {
         console.error('Gagal menghubungi backend saat menambahkan bahan:', err);
-        alert('Gagal menyimpan bahan ke server. Bahan belum ditambahkan.');
+        showToast('Gagal menyimpan bahan ke server. Bahan belum ditambahkan.');
         return;
     }
 }
@@ -1432,7 +1529,7 @@ function renderIngredientsSummaryList() {
 }
 
 async function handleDeleteIngredient(id, name) {
-    if (!confirm(`Hapus "${name}" dari Pantry kulkas?`)) return;
+    if (!(await showConfirm(`Hapus "${name}" dari Pantry?`, { confirmText: 'Hapus', danger: true }))) return;
 
     try {
         const res = await fetch(`/api/ingredients/${id}`, { method: 'DELETE' });
@@ -1451,9 +1548,9 @@ async function handleDeleteIngredient(id, name) {
             renderIngredientsSummaryList();
             return;
         }
-        alert('Gagal menghapus bahan: ' + (json.message || 'Terjadi kesalahan.'));
+        showToast('Gagal menghapus bahan: ' + (json.message || 'Terjadi kesalahan.'));
     } catch (err) {
         console.error('Gagal menghubungi backend saat menghapus bahan:', err);
-        alert('Gagal menghubungi server. Bahan belum dihapus.');
+        showToast('Gagal menghubungi server. Bahan belum dihapus.');
     }
 }
