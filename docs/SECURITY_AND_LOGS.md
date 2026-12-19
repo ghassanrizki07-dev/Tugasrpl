@@ -28,8 +28,8 @@ Seluruh lapisan keamanan telah diuji secara otomatis melalui test suite (`tests/
    - Menghitung nilai kalori dan protein per gram secara proporsional.
    - Fitur pencatatan masakan langsung ke NutriTracker.
 3. **Penyelarasan Target Program (Cutting & Bulking):**
-   - **Cutting:** Mengurangi target harian sebesar 300-500 kcal dengan batas aman minimum sebesar BMR pengguna.
-   - **Bulking:** Menambah target surplus 300-500 kcal dari TDEE untuk pertumbuhan massa otot.
+   - **Cutting:** Mengurangi target harian sesuai jumlah kalori yang diinput pengguna (default 300 kcal, 1-3000) dengan batas aman minimum sebesar BMR pengguna.
+   - **Bulking:** Menambah target surplus sesuai jumlah kalori yang diinput pengguna (default 300 kcal, 1-3000) dari TDEE untuk pertumbuhan massa otot.
    - **Maintain:** Target kalori seimbang sama dengan TDEE.
 4. **Pantry Dinamis & Pengelompokan Kategori:**
    - Pengguna dapat menambahkan bahan makanan kustom ke kategori "Protein & Daging" atau "Sayuran & Bumbu".

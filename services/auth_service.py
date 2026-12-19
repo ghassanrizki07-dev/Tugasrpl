@@ -72,6 +72,7 @@ class AuthService:
                         bmr=0,
                         tdee=0,
                         goal="maintain",
+                        goal_calories=300,
                     )
                 )
                 user_id = result.inserted_primary_key[0]
@@ -92,6 +93,7 @@ class AuthService:
             "bmr": 0,
             "tdee": 0,
             "goal": "maintain",
+            "goal_calories": 300,
             "message": "Registrasi berhasil!",
         }
 
@@ -124,6 +126,7 @@ class AuthService:
             "bmr": row["bmr"],
             "tdee": row["tdee"],
             "goal": row["goal"],
+            "goal_calories": row["goal_calories"],
         }
 
     def get_user_by_id(self, user_id: int) -> Optional[Dict[str, Any]]:
@@ -152,6 +155,7 @@ class AuthService:
             "bmr": row["bmr"],
             "tdee": row["tdee"],
             "goal": row["goal"],
+            "goal_calories": row["goal_calories"],
             "created_at": self._timestamp(row["created_at"]),
             "active_days": active_days,
         }
@@ -184,6 +188,7 @@ class AuthService:
         bmr: int = None,
         tdee: int = None,
         goal: str = None,
+        goal_calories: int = None,
     ) -> Dict[str, Any]:
         existing = self.get_user_by_id(user_id)
         if not existing:
@@ -200,6 +205,7 @@ class AuthService:
             "bmr": bmr if bmr is not None else existing["bmr"],
             "tdee": tdee if tdee is not None else existing["tdee"],
             "goal": goal if goal is not None else existing["goal"],
+            "goal_calories": goal_calories if goal_calories is not None else existing["goal_calories"],
             "updated_at": func.now(),
         }
         with self.database.engine.begin() as connection:

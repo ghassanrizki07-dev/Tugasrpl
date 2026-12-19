@@ -49,6 +49,17 @@ app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_SECURE'] = bool(os.environ.get('VERCEL'))
 
 
+def _deployed_commit() -> str:
+    """Commit Git yang sedang berjalan (di Vercel), atau 'local' saat dijalankan lokal."""
+    return (os.environ.get('VERCEL_GIT_COMMIT_SHA') or 'local')[:7]
+
+
+@app.context_processor
+def inject_asset_version():
+    """Menambah ?v=<commit> ke CSS/JS agar browser tidak memakai file lama setelah deploy baru."""
+    return {'asset_version': _deployed_commit()}
+
+
 def _get_json_dict() -> dict:
     """Memastikan body JSON selalu berupa dict agar payload list/primitif tidak memicu AttributeError."""
     payload = request.get_json(silent=True)
@@ -87,7 +98,7 @@ auth_service = AuthService(database=database)
 @app.route('/api/health', methods=['GET'])
 def health_endpoint():
     """Healthcheck endpoint untuk memverifikasi status server dan mode penyimpanan."""
-    return jsonify({'status': 'ok', 'storage': storage_mode})
+    return jsonify({'status': 'ok', 'storage': storage_mode, 'commit': _deployed_commit()})
 
 
 # ==========================================
@@ -285,6 +296,7 @@ def calculate_bmr_endpoint():
     age = data.get('age')
     activity = data.get('activity_level', 1.375)
     goal = data.get('goal', 'maintain')
+    goal_calories = data.get('goal_calories')
     name = data.get('name')
 
     try:
@@ -294,7 +306,8 @@ def calculate_bmr_endpoint():
             height_cm=float(height),
             age_years=int(age),
             activity_level=float(activity),
-            goal=str(goal)
+            goal=str(goal),
+            goal_calories=goal_calories,
         )
 
         # Simpan BMR & TDEE ke profil user di database secara terisolasi per akun
@@ -309,7 +322,8 @@ def calculate_bmr_endpoint():
                 activity_level=float(activity),
                 bmr=metrics['bmr'],
                 tdee=metrics['tdee'],
-                goal=metrics['goal']
+                goal=metrics['goal'],
+                goal_calories=metrics['goal_calories'] if metrics['goal'] != 'maintain' else None,
             )
             if name:
                 session['display_name'] = name

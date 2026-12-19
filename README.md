@@ -134,8 +134,8 @@ $$BMR = (10 \times \text{BB}) + (6.25 \times \text{TB}) - (5 \times \text{Usia})
 Setelah TDEE dihitung, target kalori harian menyesuaikan tujuan pengguna:
 
 * **Maintain:** target = TDEE.
-* **Cutting:** target = TDEE - 300 kcal, dengan batas minimum sebesar BMR.
-* **Bulking:** target = TDEE + 300 kcal.
+* **Cutting:** target = TDEE - defisit yang diinput pengguna (default 300 kcal, maksimal 3000), dengan batas minimum sebesar BMR.
+* **Bulking:** target = TDEE + surplus yang diinput pengguna (default 300 kcal, maksimal 3000).
 
 Pilihan tujuan disimpan di profil akun dan dipakai sebagai batas target pada NutriTracker.
 

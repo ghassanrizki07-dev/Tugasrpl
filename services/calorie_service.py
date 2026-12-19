@@ -74,12 +74,13 @@ class CalorieService:
 
     def calculate_profile_metrics(self, gender: str, weight_kg: float, height_cm: float,
                                   age_years: int, activity_level: float = 1.375,
-                                  goal: str = "maintain") -> Dict[str, Any]:
+                                  goal: str = "maintain",
+                                  goal_calories: Optional[float] = None) -> Dict[str, Any]:
         """
         Menghitung metrik lengkap BMR, TDEE, target kalori harian sesuai tujuan program (cutting/bulking/maintain),
         serta saran distribusi makronutrisi optimal.
-        - Cutting: defisit kalori (-300 kcal) dengan protein lebih tinggi (35%) untuk menjaga massa otot.
-        - Bulking: surplus kalori (+300 kcal) dengan karbohidrat lebih tinggi (55%) untuk energi & sintesis otot.
+        - Cutting: defisit kalori sesuai input (default 300 kcal) dengan protein lebih tinggi (35%) untuk menjaga massa otot.
+        - Bulking: surplus kalori sesuai input (default 300 kcal) dengan karbohidrat lebih tinggi (55%) untuk energi & sintesis otot.
         - Maintain: kalori seimbang = TDEE (25% Protein, 50% Karbo, 25% Lemak).
         """
         bmr = self.calculate_bmr(gender, weight_kg, height_cm, age_years)
@@ -89,14 +90,29 @@ class CalorieService:
         if clean_goal not in ("maintain", "cutting", "bulking"):
             clean_goal = "maintain"
 
+        if clean_goal == "maintain":
+            delta = 0
+        elif goal_calories is None or (isinstance(goal_calories, str) and not goal_calories.strip()):
+            delta = 300
+        else:
+            if isinstance(goal_calories, bool):
+                raise ValueError("Jumlah kalori penyesuaian harus berupa angka antara 1 dan 3000 kcal.")
+            try:
+                parsed_delta = float(goal_calories)
+            except (ValueError, TypeError):
+                raise ValueError("Jumlah kalori penyesuaian harus berupa angka antara 1 dan 3000 kcal.")
+            if not math.isfinite(parsed_delta) or parsed_delta <= 0 or parsed_delta > 3000:
+                raise ValueError("Jumlah kalori penyesuaian harus bernilai antara 1 dan 3000 kcal.")
+            delta = int(round(parsed_delta))
+
         # Penyesuaian kalori & rasio makronutrisi berdasarkan goal
         if clean_goal == "cutting":
             # Target kalori minimal dibatasi tidak boleh lebih rendah dari batas aman BMR
-            target_calories = max(int(round(bmr)), tdee - 300)
+            target_calories = max(int(round(bmr)), tdee - delta)
             # Rasio cutting: Protein 35%, Karbo 40%, Lemak 25%
             p_ratio, c_ratio, f_ratio = 0.35, 0.40, 0.25
         elif clean_goal == "bulking":
-            target_calories = tdee + 300
+            target_calories = tdee + delta
             # Rasio bulking: Protein 25%, Karbo 55%, Lemak 20%
             p_ratio, c_ratio, f_ratio = 0.25, 0.55, 0.20
         else: # maintain
@@ -120,6 +136,7 @@ class CalorieService:
             "age_years": age_years,
             "activity_level": activity_level,
             "goal": clean_goal,
+            "goal_calories": delta,
             "bmr": round(bmr),
             "tdee": tdee,
             "calorie_adjustment": calorie_adjustment,

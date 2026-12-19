@@ -6,7 +6,7 @@
     <title>CookFit - Rekomendasi Resep & Penghitung Kalori Harian</title>
     <meta name="description" content="Aplikasi mobile web CookFit untuk rekomendasi resep berdasarkan isi kulkas & kalkulator nutrisi harian.">
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=asset_version) }}">
 </head>
 <body>
 
@@ -82,15 +82,14 @@
             <!-- TAB 3: NUTRITRACKER & DAILY LOG -->
             <section id="tracker-tab" class="tab-content">
                 <div class="section-header">
-                    <h2 class="section-title">Catatan Nutrisi Harian</h2>
-                    <p class="section-subtitle">Pantau asupan kalori & makronutrisi harian Anda.</p>
+                    <h2 class="section-title">Catatan Makan Hari Ini</h2>
+                    <p class="section-subtitle">Lihat kalori dan gizi dari makanan yang sudah Anda makan hari ini.</p>
                 </div>
 
                 <!-- Dashboard Summary -->
                 <div class="tracker-summary-card">
                     <div class="summary-top">
                         <span style="font-size: 13px; font-weight: 700; color: #60a5fa;">KALORI HARI INI</span>
-                        <span style="font-size: 12px; color: #94a3b8;">Rumus Mifflin-St Jeor</span>
                     </div>
                     <div class="calorie-gauge">
                         <div class="gauge-numbers">
@@ -119,7 +118,7 @@
                 </div>
 
                 <div class="section-header">
-                    <h3 class="section-title" style="font-size:15px;">Jurnal Makan</h3>
+                    <h3 class="section-title" style="font-size:15px;">Makanan Hari Ini</h3>
                 </div>
 
                 <div id="daily-logs-container">
@@ -127,22 +126,22 @@
                 </div>
             </section>
 
-            <!-- TAB 4: PROFILE & BMR CALCULATOR -->
+            <!-- TAB 4: PROFILE & CALORIE CALCULATOR -->
             <section id="profile-tab" class="tab-content">
                 <div class="section-header">
-                    <h2 class="section-title">Profil & Kalkulator BMR</h2>
-                    <p class="section-subtitle">Hitung batas kalori harian (TDEE) berdasarkan kondisi fisik Anda.</p>
+                    <h2 class="section-title">Profil &amp; Kebutuhan Kalori</h2>
+                    <p class="section-subtitle">Hitung berapa kalori yang Anda butuhkan setiap hari.</p>
                 </div>
 
                 <div>
                     <div class="tracker-summary-card" style="margin-bottom: 20px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
                             <div>
-                                <div style="font-size:12px; color:#94a3b8;">Estimasi BMR (Metabolisme Basal)</div>
+                                <div style="font-size:12px; color:#94a3b8;">Kalori Saat Istirahat</div>
                                 <div style="font-size:22px; font-weight:800; color:#34d399;" id="disp-bmr">0 kcal</div>
                             </div>
                             <div>
-                                <div style="font-size:12px; color:#94a3b8;">TDEE (Kebutuhan Harian)</div>
+                                <div style="font-size:12px; color:#94a3b8;">Kalori Terbakar per Hari</div>
                                 <div style="font-size:22px; font-weight:800; color:#60a5fa;" id="disp-tdee">0 kcal</div>
                             </div>
                         </div>
@@ -182,26 +181,32 @@
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="prof-activity">Tingkat Aktivitas Harian</label>
+                            <label class="form-label" for="prof-activity">Seberapa Aktif Anda?</label>
                             <select id="prof-activity" class="form-control">
-                                <option value="1.2">Sangat Sedikit / Duduk Saja (x1.2)</option>
-                                <option value="1.375" selected>Ringan (Olahraga 1-3x/minggu) (x1.375)</option>
-                                <option value="1.55">Sedang (Olahraga 3-5x/minggu) (x1.55)</option>
-                                <option value="1.725">Berat (Olahraga 6-7x/minggu) (x1.725)</option>
+                                <option value="1.2">Jarang bergerak (banyak duduk)</option>
+                                <option value="1.375" selected>Ringan (olahraga 1-3x seminggu)</option>
+                                <option value="1.55">Sedang (olahraga 3-5x seminggu)</option>
+                                <option value="1.725">Berat (olahraga 6-7x seminggu)</option>
                             </select>
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label" for="prof-goal">Tujuan Kalori</label>
-                            <select id="prof-goal" class="form-control">
-                                <option value="maintain">Maintain — sesuai kebutuhan harian</option>
-                                <option value="cutting">Cutting — kurangi 300 kcal per hari</option>
-                                <option value="bulking">Bulking — tambah 300 kcal per hari</option>
+                            <label class="form-label" for="prof-goal">Tujuan Anda</label>
+                            <select id="prof-goal" class="form-control" onchange="updateGoalCaloriesInput()">
+                                <option value="maintain">Jaga berat badan</option>
+                                <option value="cutting">Turunkan berat badan (cutting)</option>
+                                <option value="bulking">Naikkan berat badan (bulking)</option>
                             </select>
-                            <small style="display:block; color:var(--text-muted); margin-top:6px;">Target cutting tidak akan ditetapkan di bawah estimasi BMR.</small>
+                            <small style="display:block; color:var(--text-muted); margin-top:6px;">Target kalori tidak akan lebih rendah dari kalori saat istirahat.</small>
                         </div>
 
-                        <button type="submit" class="btn-primary" style="margin-top:10px;">Simpan & Hitung Ulang</button>
+                        <div class="form-group" id="prof-goal-calories-group" style="display:none;">
+                            <label class="form-label" for="prof-goal-calories" id="prof-goal-calories-label">Kurangi berapa kalori per hari?</label>
+                            <input type="number" id="prof-goal-calories" class="form-control" placeholder="300" value="300" min="1" max="3000" step="1">
+                            <small id="prof-goal-calories-hint" style="display:block; color:var(--text-muted); margin-top:6px;">Contoh: isi 500 untuk makan 500 kcal lebih sedikit dari kalori yang terbakar.</small>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="margin-top:10px;">Simpan &amp; Hitung</button>
                     </form>
                 </div>
             </section>
@@ -287,15 +292,15 @@
             <button class="modal-close" onclick="closeModal()">Tutup</button>
             <h3 id="modal-recipe-title" style="font-size: 18px; margin-bottom: 14px; color: var(--text-main);"></h3>
             
-            <h4 style="font-size: 14px; color: #60a5fa; margin-bottom: 8px;">Bahan & Rincian Kalori</h4>
+            <h4 class="modal-heading">Bahan &amp; Rincian Kalori</h4>
             <ul id="modal-ingredients-list" style="padding-left: 20px; font-size: 13px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.6;"></ul>
 
-            <h4 style="font-size: 14px; color: #34d399; margin-bottom: 8px;">Langkah Memasak</h4>
-            <div id="modal-instructions" style="font-size: 13px; color: var(--text-main); line-height: 1.7; background: rgba(15,23,42,0.6); padding: 12px; border-radius: 12px; border: 1px solid var(--card-border);"></div>
+            <h4 class="modal-heading">Langkah Memasak</h4>
+            <div id="modal-instructions" class="modal-steps" style="font-size: 13px; line-height: 1.7; padding: 12px; border-radius: 12px;"></div>
         </div>
     </div>
 
     <!-- Custom JS -->
-    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js', v=asset_version) }}"></script>
 </body>
 </html>
